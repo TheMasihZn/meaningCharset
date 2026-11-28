@@ -75,7 +75,9 @@ class Charset:
         for m in WORD.finditer(text):
             self._chars(text[pos:m.start()], out)
             w = m.group()
-            if len(w) == 1:
+            if len(w) == 1 or any(ch.isdigit() for ch in w):
+                # numbers (and words mixing digits) stay character by character:
+                # they must come back exactly and would flood the dictionary (P3)
                 self._chars(w, out)
             else:
                 i = self.form2id.get(w)

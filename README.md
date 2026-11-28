@@ -4,7 +4,8 @@ Part of **my space**. One table that is the charset of his OS (in place of UTF-8
 
 - Plan, in the same format as the mySpace TODO: [PLAN.md](PLAN.md)
 - Spec v0: [spec/meaningCharset.md](spec/meaningCharset.md)
-- The conversation where this was designed, as a `.record`: [records/meaningCharset.record](records/meaningCharset.record) (rename to `.zip` if your phone won't open it)
+- The conversation where this was designed, as a `.record` (your speech stored as ids): [records/meaningCharset.record](records/meaningCharset.record), with the dictionary it needs: [records/meaningCharset.dictionary.jsonl](records/meaningCharset.dictionary.jsonl)
+- One sample of every stored part and every view: [SAMPLES.md](SAMPLES.md)
 
 ## Status
 
