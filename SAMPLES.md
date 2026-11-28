@@ -4,7 +4,7 @@
 
 ```
 demo.record
-├── header.yaml              1,102 bytes
+├── header.yaml              2,683 bytes
 ├── _.transcript.mc            325 bytes
 ├── _.chat.srt                 787 bytes
 ├── _.turns.jsonl              574 bytes
@@ -35,9 +35,10 @@ format: record
 version: 1
 kind: conversation
 name: demo
-startedAt: None
+startedAt: null  # unknown: the real gaps between turns are not recorded
 endedAt: 2026-11-28T10:30:00+01:00
 timing: estimated
+duration: 00:00:55.233  # how long this record plays
 charset: {name: meaningCharset, codec: mc1, base: v3, baseUnits: 42118, forms: new}
 speakers: {"●": masih, "■": claude}
 counts: {turns: 9, speech: 4, replies: 4, tools: 1}
@@ -59,6 +60,57 @@ parts:
 raw:  # originals under their real names: shareable and executable elsewhere
   - file: raw/screen.mp4
     bytes: 118502
+media:  # the playable parts, as a player sees them
+  - file: raw/screen.mp4
+    container: mov,mp4,m4a,3gp,3g2,mj2
+    duration: "00:00:12.000"
+    bitrate_kbps: 79
+    bytes: 118502
+    video:
+      codec: h264
+      profile: Constrained Baseline
+      size: 640x360
+      pixelFormat: yuv420p
+      fps: 25.0
+      frames: 300
+    audio:
+      codec: aac
+      sampleRate: 44100
+      channels: 1
+      layout: mono
+software:  # what wrote this file, so it can be read and replayed later
+  writer: screenCam record_text.py
+  recordFormat: record 1 (ZIP, stored / no compression)
+  python: 3.13.18
+  platform: Linux 6.18.44-fc-v880 x86_64
+  ffmpeg: 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  ffprobe: 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers
+  writerRevision: 0ccf480
+  charset: meaningCharset codec mc1, base v3, 42118 base units
+  buildSeconds: 0.17
+shares:  # playable files made from this record
+  - file: demo.mkv
+    madeAt: 2026-11-28T10:45:53+0100
+    subtitleTracks: [speech (default+forced), chat]
+    burnedIn: false
+    sourceInRecord: raw/screen.mp4
+    muxSeconds: 0.1
+    container: matroska,webm
+    duration: "00:00:54.656"
+    bitrate_kbps: 17
+    bytes: 117433
+    video:
+      codec: h264
+      profile: Constrained Baseline
+      size: 640x360
+      pixelFormat: yuv420p
+      fps: 25.0
+    audio:
+      codec: aac
+      sampleRate: 44100
+      channels: 1
+      layout: mono
+    subtitles: [subrip, subrip]
 ```
 
 ## 4. _.transcript.mc, part 1: this file's table (the translation layer)
@@ -121,10 +173,10 @@ Decoded:
 ## 6. dictionary.jsonl: the global extended dictionary (append-only)
 
 ```json
-{"id": 42118, "form": "stored", "addedAt": "2026-11-28T10:39:02+0100", "device": "this"}
-{"id": 42119, "form": "meaningCharset", "addedAt": "2026-11-28T10:39:02+0100", "device": "this"}
-{"id": 42120, "form": "فاصله‌ها", "addedAt": "2026-11-28T10:39:02+0100", "device": "this"}
-{"id": 42121, "form": "capitals", "addedAt": "2026-11-28T10:39:02+0100", "device": "this"}
+{"id": 42118, "form": "stored", "addedAt": "2026-11-28T10:45:53+0100", "device": "this"}
+{"id": 42119, "form": "meaningCharset", "addedAt": "2026-11-28T10:45:53+0100", "device": "this"}
+{"id": 42120, "form": "فاصله‌ها", "addedAt": "2026-11-28T10:45:53+0100", "device": "this"}
+{"id": 42121, "form": "capitals", "addedAt": "2026-11-28T10:45:53+0100", "device": "this"}
 ```
 
 Offline, a new word gets a temporary id counting down from 0xFFFFFFFF; on sync it gets the next permanent id and the dictionary keeps both lines:
@@ -269,5 +321,5 @@ shared.mkv: the original recording with subtitles embedded, speech track on by d
 |---|---|
 | your speech as text + timing (.srt view) | 395 |
 | your speech in mc1 (table + timing + ids, new words included) | 325 |
-| whole .record | 123,357 |
+| whole .record | 124,938 |
 
