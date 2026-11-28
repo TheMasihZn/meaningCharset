@@ -90,6 +90,8 @@ mc1 file (all varint):
     4+i     table cell i (cells ranked by use in this file)
 ```
 
+Space is id 0 because it is also the implicit delimiter: a single space between two words is never stored, so id 0 is only written for spacing that is something else (a second space, a space after punctuation, a line break).
+
 Rules: one space between two words is implicit; capitals are added by the renderer at sentence starts; words whose capitals can't be predicted keep their own spelling.
 
 Measured on a private corpus (Masih's own transcripts, kept out of this repo):
@@ -121,7 +123,8 @@ EnergyLoss% = 100 − EnergyEfficiency%
 
 | Tier | Units | What |
 | --- | --- | --- |
-| 1 | 197 | the characters Masih uses, ordered by how often he uses them |
+| 0 | 4 | the spacing characters, fixed and never reordered: space `0`, tab `1`, newline `2`, carriage return `3` |
+| 1 | 193 | the other characters he uses, ordered by how often he uses them |
 | 2 | 36,365 | the words covering 80% of running text in en, de, it, fa, ar, el |
 | 3 | 5,556 | full coverage, supported by default: 1,230 Latin (every perturbation), 1,188 Arabic/Farsi (incl. presentation forms), 2,617 maths and Greek, plus punctuation, currency and the Kaktovik base-20 numerals |
 

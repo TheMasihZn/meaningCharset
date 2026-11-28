@@ -4,7 +4,10 @@
 Order matters: the id IS the storage code, so the most used units get the
 smallest ids (1 byte in varint).
 
-  tier 1  characters Masih actually uses, ordered by how often he uses them
+  tier 0  the spacing characters, in this fixed order: space, tab, newline, carriage return.
+          Space is id 0 because it is also the implicit delimiter: a single space between
+          two words is never stored, so id 0 only appears for spacing that is not that.
+  tier 1  the other characters Masih actually uses, ordered by how often he uses them
   tier 2  words covering 80% of running text per language (wordfreq), most used first
   tier 3  full script coverage, supported by default but never competing for small ids:
           every Latin letter and its perturbations, every Arabic/Farsi character and
@@ -64,15 +67,36 @@ BLOCKS = [
 ]
 
 
+SPACING = [" ", "\t", "\n", "\r"]       # ids 0,1,2,3 — fixed, never reordered
+
+
 def tier1(corpus_paths):
-    """His own characters, ordered by how often he uses them (keeps v1's set)."""
+    """Spacing first (fixed), then the characters by how often they are used.
+
+    With no corpus, the order already in base_v3.tsv is kept: it was measured on Masih's
+    own text, which is private and not in this repo. Pass his transcripts to remeasure."""
     v1 = []
     for line in open(os.path.join(HERE, "meaningCharset", "base_v1.txt"), encoding="utf-8"):
         if line.strip() and not line.startswith("#"):
             v1.append(chr(int(line.split("\t")[1][2:], 16)))
-    text = "".join(open(p, encoding="utf-8").read() for p in corpus_paths)
-    count = collections.Counter(text)
-    return sorted(v1, key=lambda c: (-count[c], v1.index(c)))
+    rest = [c for c in v1 if c not in SPACING]
+    if corpus_paths:
+        text = "".join(open(p, encoding="utf-8").read() for p in corpus_paths)
+        count = collections.Counter(text)
+        rest.sort(key=lambda c: (-count[c], v1.index(c)))
+    else:
+        old = os.path.join(HERE, "meaningCharset", "base_v3.tsv")
+        if os.path.exists(old):
+            order = []
+            for line in open(old, encoding="utf-8"):
+                if line.startswith("#") or "\tchar\t" not in line:
+                    continue
+                f = line.split("\t")
+                if f[3].startswith(("tier0", "tier1")):
+                    order.append(chr(int(f[2][2:], 16)))
+            rank = {c: i for i, c in enumerate(order)}
+            rest.sort(key=lambda c: rank.get(c, len(rank)))
+    return SPACING + rest
 
 
 def tier2():
@@ -123,7 +147,9 @@ def main(corpus):
     lines = [
         "# base_v3: the frozen base charset of meaningCharset. The id IS the storage code,",
         "# so the smallest ids go to the most used units. Three tiers, in this order:",
-        "#   tier1 chars  Masih's own characters, by how often he uses them",
+        "#   tier0 chars  spacing, fixed: space, tab, newline, carriage return (ids 0-3).",
+        "#                Space is id 0 and is also the implicit word delimiter.",
+        "#   tier1 chars  his other characters, by how often he uses them",
         "#   tier2 words  80% of running text per language (wordfreq, CC BY-SA 4.0): "
         + ", ".join(f"{l} {cover[l]}" for l in LANGS),
         "#   tier3 chars  full coverage, supported by default: all Latin and its perturbations,",
@@ -133,7 +159,8 @@ def main(corpus):
     ]
     pid = 0
     for c in chars:
-        lines.append(f"{pid}\tchar\tU+{ord(c):04X}\ttier1 {unicodedata.name(c, 'CONTROL')}")
+        tier = "tier0 spacing" if c in SPACING else "tier1"
+        lines.append(f"{pid}\tchar\tU+{ord(c):04X}\t{tier} {unicodedata.name(c, 'CONTROL')}")
         pid += 1
     for w in words:
         lines.append(f"{pid}\tword\t{w}\ttier2 {best[w][1]}")
@@ -151,6 +178,4 @@ def main(corpus):
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:] or [os.path.join(HERE, "tests", "corpus", f)
-                            for f in ("masih_2026-11-27.txt", "claude_2026-11-27.txt")]
-    main(args)
+    main(sys.argv[1:])   # no arguments: keep the character order already in base_v3.tsv

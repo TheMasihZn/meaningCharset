@@ -171,7 +171,8 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 - Characters keep their Unicode code point as their form; meaningCharset is a layer on top of Unicode, not a replacement.
 - Each file carries its own table (cell = permanent id + form when new); repeats use the cell number. Re-ranking the global charset can never break an old file.
 - Offline devices count down from all ones (two's complement, "positive-axis-only negative numbers"); the central authority swaps them; the primary device wins.
-- Capitals are a rendering rule, not stored. One space between words is implicit.
+- Capitals are a rendering rule, not stored. One space between words is implicit, so the delimiter costs nothing.
+- The charset starts with the spacing characters, in this fixed order: space `0`, tab `1`, newline `2`, carriage return `3`. Space is first because it is the default delimiter.
 - Every `.record` has a `raw/` folder: originals under their real names, shareable and executable by other computers. Nothing there is renamed or deleted.
 - Sharing sends the original recording with the compiled subtitles embedded, the speech track flagged so players turn it on by themselves.
 - Bilingual text lives in `.md` with literal newlines, one logical line per group, languages in the fixed order.
