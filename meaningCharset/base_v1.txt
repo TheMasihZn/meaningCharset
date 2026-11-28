@@ -1,0 +1,200 @@
+# base_v1 (PROVISIONAL until task B1: Masih lists every key on his keyboards)
+# id<TAB>code point<TAB>char<TAB>group. Ids are frozen once v1 is approved.
+
+1	U+0009	\t	control
+2	U+000A	\n	control
+3	U+000D	\r	control
+4	U+0020	space	ascii
+5	U+0021	!	ascii
+6	U+0022	"	ascii
+7	U+0023	#	ascii
+8	U+0024	$	ascii
+9	U+0025	%	ascii
+10	U+0026	&	ascii
+11	U+0027	'	ascii
+12	U+0028	(	ascii
+13	U+0029	)	ascii
+14	U+002A	*	ascii
+15	U+002B	+	ascii
+16	U+002C	,	ascii
+17	U+002D	-	ascii
+18	U+002E	.	ascii
+19	U+002F	/	ascii
+20	U+0030	0	ascii
+21	U+0031	1	ascii
+22	U+0032	2	ascii
+23	U+0033	3	ascii
+24	U+0034	4	ascii
+25	U+0035	5	ascii
+26	U+0036	6	ascii
+27	U+0037	7	ascii
+28	U+0038	8	ascii
+29	U+0039	9	ascii
+30	U+003A	:	ascii
+31	U+003B	;	ascii
+32	U+003C	<	ascii
+33	U+003D	=	ascii
+34	U+003E	>	ascii
+35	U+003F	?	ascii
+36	U+0040	@	ascii
+37	U+0041	A	ascii
+38	U+0042	B	ascii
+39	U+0043	C	ascii
+40	U+0044	D	ascii
+41	U+0045	E	ascii
+42	U+0046	F	ascii
+43	U+0047	G	ascii
+44	U+0048	H	ascii
+45	U+0049	I	ascii
+46	U+004A	J	ascii
+47	U+004B	K	ascii
+48	U+004C	L	ascii
+49	U+004D	M	ascii
+50	U+004E	N	ascii
+51	U+004F	O	ascii
+52	U+0050	P	ascii
+53	U+0051	Q	ascii
+54	U+0052	R	ascii
+55	U+0053	S	ascii
+56	U+0054	T	ascii
+57	U+0055	U	ascii
+58	U+0056	V	ascii
+59	U+0057	W	ascii
+60	U+0058	X	ascii
+61	U+0059	Y	ascii
+62	U+005A	Z	ascii
+63	U+005B	[	ascii
+64	U+005C	\	ascii
+65	U+005D	]	ascii
+66	U+005E	^	ascii
+67	U+005F	_	ascii
+68	U+0060	`	ascii
+69	U+0061	a	ascii
+70	U+0062	b	ascii
+71	U+0063	c	ascii
+72	U+0064	d	ascii
+73	U+0065	e	ascii
+74	U+0066	f	ascii
+75	U+0067	g	ascii
+76	U+0068	h	ascii
+77	U+0069	i	ascii
+78	U+006A	j	ascii
+79	U+006B	k	ascii
+80	U+006C	l	ascii
+81	U+006D	m	ascii
+82	U+006E	n	ascii
+83	U+006F	o	ascii
+84	U+0070	p	ascii
+85	U+0071	q	ascii
+86	U+0072	r	ascii
+87	U+0073	s	ascii
+88	U+0074	t	ascii
+89	U+0075	u	ascii
+90	U+0076	v	ascii
+91	U+0077	w	ascii
+92	U+0078	x	ascii
+93	U+0079	y	ascii
+94	U+007A	z	ascii
+95	U+007B	{	ascii
+96	U+007C	|	ascii
+97	U+007D	}	ascii
+98	U+007E	~	ascii
+99	U+0621	ء	persian letters
+100	U+0622	آ	persian letters
+101	U+0623	أ	persian letters
+102	U+0624	ؤ	persian letters
+103	U+0625	إ	persian letters
+104	U+0626	ئ	persian letters
+105	U+0627	ا	persian letters
+106	U+0628	ب	persian letters
+107	U+0629	ة	persian letters
+108	U+062A	ت	persian letters
+109	U+062B	ث	persian letters
+110	U+062C	ج	persian letters
+111	U+062D	ح	persian letters
+112	U+062E	خ	persian letters
+113	U+062F	د	persian letters
+114	U+0630	ذ	persian letters
+115	U+0631	ر	persian letters
+116	U+0632	ز	persian letters
+117	U+0633	س	persian letters
+118	U+0634	ش	persian letters
+119	U+0635	ص	persian letters
+120	U+0636	ض	persian letters
+121	U+0637	ط	persian letters
+122	U+0638	ظ	persian letters
+123	U+0639	ع	persian letters
+124	U+063A	غ	persian letters
+125	U+0641	ف	persian letters
+126	U+0642	ق	persian letters
+127	U+0644	ل	persian letters
+128	U+0645	م	persian letters
+129	U+0646	ن	persian letters
+130	U+0647	ه	persian letters
+131	U+0648	و	persian letters
+132	U+064A	ي	persian letters
+133	U+067E	پ	persian letters
+134	U+0686	چ	persian letters
+135	U+0698	ژ	persian letters
+136	U+06AF	گ	persian letters
+137	U+06A9	ک	persian letters
+138	U+06CC	ی	persian letters
+139	U+0643	ك	persian letters
+140	U+200C	ZWNJ	persian letters
+141	U+06F0	۰	persian digits
+142	U+06F1	۱	persian digits
+143	U+06F2	۲	persian digits
+144	U+06F3	۳	persian digits
+145	U+06F4	۴	persian digits
+146	U+06F5	۵	persian digits
+147	U+06F6	۶	persian digits
+148	U+06F7	۷	persian digits
+149	U+06F8	۸	persian digits
+150	U+06F9	۹	persian digits
+151	U+060C	،	persian punctuation
+152	U+061B	؛	persian punctuation
+153	U+061F	؟	persian punctuation
+154	U+00AB	«	persian punctuation
+155	U+00BB	»	persian punctuation
+156	U+066A	٪	persian punctuation
+157	U+0640	ـ	persian punctuation
+158	U+00E0	à	italian
+159	U+00E8	è	italian
+160	U+00E9	é	italian
+161	U+00EC	ì	italian
+162	U+00ED	í	italian
+163	U+00F2	ò	italian
+164	U+00F3	ó	italian
+165	U+00F9	ù	italian
+166	U+00FA	ú	italian
+167	U+00C0	À	italian
+168	U+00C8	È	italian
+169	U+00C9	É	italian
+170	U+00CC	Ì	italian
+171	U+00D2	Ò	italian
+172	U+00D9	Ù	italian
+173	U+00E7	ç	turkish
+174	U+011F	ğ	turkish
+175	U+0131	ı	turkish
+176	U+00F6	ö	turkish
+177	U+015F	ş	turkish
+178	U+00FC	ü	turkish
+179	U+00C7	Ç	turkish
+180	U+011E	Ğ	turkish
+181	U+0130	İ	turkish
+182	U+00D6	Ö	turkish
+183	U+015E	Ş	turkish
+184	U+00DC	Ü	turkish
+185	U+2013	–	typography
+186	U+2014	—	typography
+187	U+2026	…	typography
+188	U+2018	‘	typography
+189	U+2019	’	typography
+190	U+201C	“	typography
+191	U+201D	”	typography
+192	U+2022	•	typography
+193	U+00B7	·	typography
+194	U+20AC	€	typography
+195	U+00B0	°	typography
+196	U+00D7	×	typography
+197	U+00F7	÷	typography

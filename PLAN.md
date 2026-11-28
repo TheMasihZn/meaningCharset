@@ -1,0 +1,133 @@
+# PLAN: meaningCharset (personal charset + embedding + encoding)
+
+Working name `meaningCharset`. Rename freely; IDs stay.
+
+Same rules as the mySpace `TODO.md`. Every task has an ID, tags and an owner, so it can be searched (`#charset`, `owner:volunteer`) and picked up on its own. Each task names its input and output.
+
+Owners: `done` · `masih` (decisions and things only he can do) · `volunteer` (open to anyone) · `masih+claude` (design sessions).
+
+Size: S = an evening · M = a week · L = a month or more.
+
+## The idea in one paragraph
+
+One entity is the charset, the embedding and the storage encoding at the same time, and it replaces UTF-8/UTF-16 inside his OS. It starts small, with only what is printed on his keyboard. Every new word he types or says is appended once and gets the next free number, which it keeps forever. After that, text everywhere (transcripts, keyboard input, files on disk, every app) stores only those numbers. Each number also has a vector. Symbols carry meaning, so π + physics → circle constant and π + mathematics → 3.14159…, and entities can be added together with an LLM giving the result.
+
+## 0. Format and storage container
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| C0 | `.record` text streams: conversation as `_.transcript.srt` + `_.chat.srt` + header (this file is the first one) | #record #format | done | S |
+| C1 | Decide the unit width: fixed 32-bit, or variable width with a marker bit (16/32/64) | #charset #decision | **masih** | S |
+| C2 | Decide the number ranges: reserved block for the **base** charset, the rest for **extended** | #charset #decision | **masih** | S |
+| C3 | Spec v0 for one unit: `id`, `form` (exact characters), `kind` (char / word / symbol / escape), `addedAt`, `count`, `vectorRef`, `meanings[]` | #charset #spec | done (draft) | S |
+| C4 | Spec for the dictionary file: append-only, order of arrival preserved, nothing is ever removed | #charset #spec | done (draft) | S |
+| C5 | Write both specs as [`spec/meaningCharset.md`](spec/meaningCharset.md) | #docs | done | S |
+
+## 1. Base charset (kernel and OS)
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| B1 | List every key on his keyboards (Fold, laptop, custom keyboard). A provisional list is in [base_v1.txt](meaningCharset/base_v1.txt): check it, add or remove | #charset #base | **masih** | S |
+| B2 | Freeze that list as base v1: fixed ids, never renumbered | #charset #base | masih+claude | S |
+| B3 | Escape unit (id 0): "raw character follows". Any character not yet in the charset can still be stored, so nothing is ever lost | #charset #base | done | S |
+| B4 | Load base at boot like a normal charset (lookup table), before anything else runs | #os #boot | volunteer | M |
+
+## 2. Encoder / decoder (the first thing that must work)
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| E1 | Prototype in Python: text → unit ids → text, **byte-identical** round trip ([core.py](meaningCharset/core.py)) | #encoder #prototype | done | S |
+| E2 | Tokenize: whole word if known, else learn it, fall back to single characters, then escape (B3) | #encoder | done (v0) | M |
+| E3 | Append rule: a word seen for the first time gets the next free id at that moment | #encoder #extended | done | S |
+| E4 | Test corpus: all his transcripts and chats; check round trip on 100% of them (first corpus: 27 Nov chat, passes) | #encoder #test | volunteer | M |
+| E5 | Measure the gain: bytes in UTF-8 vs bytes as ids ([results](spec/meaningCharset.md#first-measurements)) | #encoder #benchmark | done (v0) | S |
+| E6 | Port to Lua for the mySpace core (and Kotlin for the keyboard) | #encoder #lua #kotlin | volunteer | M |
+
+## 3. Extended charset (grows while the OS runs)
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| X1 | One id-issuing service for the whole system, so two apps can never give one word two ids | #extended #os | masih+claude | M |
+| X2 | Quarantine for transcription errors: new words from speech wait until seen again or confirmed before they get a permanent id | #extended #asr | masih+claude | M |
+| X3 | Cross-device sync of the dictionary (laptop ↔ Fold ↔ S23 FE) with the same ids everywhere | #extended #sync | volunteer | L |
+| X4 | Backup: the dictionary is the most critical file in the system, because without it every stored file is unreadable | #extended #backup | **masih** | S |
+
+## 4. Inputs
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| I1 | Custom keyboard writes ids, with time and app name, into a `.record` stream | #keyboard #input | volunteer | M |
+| I2 | Voice transcripts written as ids into `.record` | #voice #input | volunteer | M |
+| I3 | Self-monitoring log: keyboard + voice in one timeline (the personal keylogger) | #monitor | masih+claude | M |
+| I4 | Debug/demo build logs everything, passwords included (one central point) | #secrets #debug | masih+claude | S |
+| I5 | Production: password fields go to a keyring or Google OAuth, never into the log | #secrets #production | volunteer | M |
+
+## 5. Bridge to the outside world
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| O1 | Export: ids → UTF-8 on copy, share, network, any app outside his OS | #io | volunteer | M |
+| O2 | Import: UTF-8 → ids on paste, download, incoming messages | #io | volunteer | M |
+| O3 | Files on disk store only ids. Every file records which dictionary version it was written with | #storage #fs | masih+claude | L |
+
+## 6. Embedding layer
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| V1 | Give every unit a starting vector from a multilingual model (e.g. LaBSE), so "salam" and "ciao" sit together | #embedding | volunteer | M |
+| V2 | Vectors are stored **next to** the id, never inside it: improving the vectors never changes a stored file | #embedding #spec | masih+claude | S |
+| V3 | Meanings per symbol: `π` keeps one id, with dimensions (physics, mathematics, plain Greek letter) | #embedding #meaning | masih+claude | M |
+| V4 | Context picks the dimension when reading (`π` + physics vs `π` + mathematics) | #embedding #meaning | masih+claude | L |
+| V5 | Train his own embedding on his own data later, replacing V1's vectors under the same ids | #embedding #training | masih | L |
+
+## 7. Concept algebra
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| A1 | `add(a, b)`, `sub(a, b)` on units, answer = nearest unit (e.g. Hitler − Germany + Italy ≈ Mussolini) | #algebra | volunteer | M |
+| A2 | Symbol equations: `π + physics`, `π + mathematics = 3.14159…` as test cases | #algebra #test | masih+claude | S |
+| A3 | LLM step: when the nearest unit isn't good enough, the LLM names the result, and the result becomes a new unit | #algebra #llm | masih+claude | M |
+| A4 | Feed the ids as the input layer of his own LLM (same charset = same tokens), linked to Idea 2 concept-vector layer | #llm #tokens | masih+claude | L |
+
+## 8. System-wide uses (one shot, several targets)
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| S1 | Search by meaning across every app's text (the new accessibility layer) | #accessibility | volunteer | L |
+| S2 | Summaries across apps from the shared ids | #accessibility #llm | volunteer | L |
+| S3 | `.record` chat and transcript parts stored as ids instead of text | #record | volunteer | M |
+| S4 | Order of ids = history: id number tells when a word first entered his life; graph it | #history #viz | volunteer | S |
+
+## Problems to solve (known risks)
+
+| # | Problem | Where it is handled |
+| --- | --- | --- |
+| P1 | Unit width chosen too small means rewriting everything later | C1 |
+| P2 | Two apps adding the same new word at the same time | X1 |
+| P3 | Names, numbers, code and passwords must come back character for character, not as the nearest meaning | B3, E2 |
+| P4 | Transcription errors filling the dictionary with junk words | X2 |
+| P5 | A charset has to be exact, an embedding is approximate: the two must not mix | V2 |
+| P6 | One symbol, several meanings: which one is stored? (store the id; the meaning is read from context) | V3, V4 |
+| P7 | Lost dictionary = every file unreadable | X4, X3 |
+| P8 | Every exchange with the outside world needs translation to UTF and back | O1, O2 |
+| P9 | A log holding every password is the biggest weak point of the system | I4, I5 |
+
+## Order of execution
+
+1. C1, C2 (his decisions), then C3–C5 spec.
+2. B1–B3, then E1–E3: a working round trip on real text. **Nothing else starts until E1 passes on all transcripts (E4).**
+3. X1, X2, then the inputs I1–I2.
+4. O1–O3 (files on disk as ids).
+5. V1–V4, then A1–A4.
+6. S1–S4.
+
+## Decisions already made
+
+- One entity, three roles: charset, embedding, storage encoding; it replaces UTF-8/UTF-16 inside his OS.
+- Two charsets: **base** (kernel and OS, small and fixed) and **extended** (active after boot, grows).
+- Base starts with only the characters printed on his keyboard.
+- Append-only: a unit keeps its number forever, order of arrival is kept, nothing leaves the system.
+- Numbers come from a large fixed space (16/32/64-bit range), leaving room for the embedding to be compiled onto the same ids.
+- Words are stored once; everywhere else (transcripts, keyboard, files on disk, apps) stores pointers.
+- Debug/demo logs everything for one central point; production moves passwords to a keyring or Google OAuth.
+- The plan can change later. Design first, then build.

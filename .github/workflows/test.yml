@@ -1,0 +1,18 @@
+name: test
+on: [push, pull_request]
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: round trip (E4)
+        env:
+          MC_DICT: /tmp/dictionary.jsonl
+        run: python3 -m meaningCharset.cli test tests/corpus/*.txt
+      - name: benchmark (E5)
+        env:
+          MC_DICT: /tmp/dictionary.jsonl
+        run: python3 -m meaningCharset.cli bench tests/corpus/*.txt

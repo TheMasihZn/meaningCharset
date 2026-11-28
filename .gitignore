@@ -1,0 +1,3 @@
+dictionary.jsonl
+*.mc
+__pycache__/
