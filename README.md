@@ -4,12 +4,15 @@ Part of **my space**. One table that is the charset of his OS (in place of UTF-8
 
 - Plan, in the same format as the mySpace TODO: [PLAN.md](PLAN.md)
 - Spec v0: [spec/meaningCharset.md](spec/meaningCharset.md)
-- The conversation where this was designed, as a `.record` (your speech stored as ids): [records/meaningCharset.record](records/meaningCharset.record), with the dictionary it needs: [records/meaningCharset.dictionary.jsonl](records/meaningCharset.dictionary.jsonl)
-- One sample of every stored part and every view: [SAMPLES.md](SAMPLES.md)
+- One sample of every stored part and every view, byte by byte: [SAMPLES.md](SAMPLES.md), generated from [tests/demo/demo.record](tests/demo/demo.record)
 
 ## Status
 
 Working: codec mc1 (per-file table, implicit spaces, capitals by rule, timing inside), base_v3 (42,118 units: frequency first, then full Latin, Arabic/Farsi and maths coverage), bilingual .md text, a registry where every machine is self-sufficient and a joining machine is merged, byte-identical round trip on all test text. Everything else is in [PLAN.md](PLAN.md).
+
+## Privacy
+
+This repo is public and holds only code, the plan, the spec and a small demo. Masih's own transcripts, `.record` files and personal dictionary live in a private repo and are never committed here.
 
 ## Try it
 

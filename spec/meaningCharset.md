@@ -92,10 +92,12 @@ mc1 file (all varint):
 
 Rules: one space between two words is implicit; capitals are added by the renderer at sentence starts; words whose capitals can't be predicted keep their own spelling.
 
+Measured on a private corpus (Masih's own transcripts, kept out of this repo):
+
 | Speech file | UTF-8 | mc1 `forms=new` | mc1 `forms=all` |
 | --- | --- | --- | --- |
-| Masih, 27–28 Nov | 40,661 | 19,535 (48%) | 26,182 (64%) |
-| Claude, 27–28 Nov | 14,829 | 10,214 (69%) | 13,523 (91%) |
+| his speech, one day | 40,661 | 19,136 (47%) | 25,786 (63%) |
+| Claude's replies, same day | 14,829 | 9,876 (67%) | 13,191 (89%) |
 
 Unlike the v0 numbers, these **include** the file's own table, so the file needs nothing but the base (`forms=new`) or nothing at all (`forms=all`).
 
@@ -129,7 +131,7 @@ Tier 3 sits after the frequency tiers on purpose: everything is writable from th
 
 [bilingual.py](../meaningCharset/bilingual.py). Wherever the OS writes the same thing in more than one language, it writes a `.md` whose newlines are never reflowed: one logical line is a group of consecutive lines, one per language, in the fixed order, groups separated by a blank line. `lint()` reports a group whose languages are out of order or repeated.
 
-Measured on his own transcript, keeping the order compresses a little, not a lot: gzip 11,884 vs 11,959 bytes shuffled (0.6%), xz 10,832 vs 10,876 (0.4%). mc1 itself is unchanged by order, because its table counts units and does not slide a window. Ordering will start to pay once phrase cells land (task M6).
+Measured on that same private corpus, keeping the order compresses a little, not a lot: gzip 11,884 vs 11,959 bytes shuffled (0.6%), xz 10,832 vs 10,876 (0.4%). mc1 itself is unchanged by order, because its table counts units and does not slide a window. Ordering will start to pay once phrase cells land (task M6).
 
 ## Devices
 

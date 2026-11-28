@@ -1,0 +1,18 @@
+@@ U
+Show me how a sentence is stored in meaningCharset.
+@@ C
+Every unit, whether a character or a whole word, has one permanent number. A file stores the numbers and carries its own small table, so it opens on its own.
+@@ U
+بگو ببینم فاصله‌ها چطور ذخیره می‌شوند.
+@@ T
+WebSearch: varint encoding sizes
+@@ C
+یک فاصله بین دو واژه ذخیره نمی‌شود، چون قاعده‌ی پیش‌فرض است. هر فاصله‌ی دیگری یک واحد جداگانه است.
+@@ U
+And capitals? Hello world. this stays lowercase.
+@@ C
+Capitals are a rendering rule, not stored. The first word of a sentence is capitalised when it is drawn; a word whose capitals cannot be predicted keeps its own spelling.
+@@ U
+Numbers like 3.14159 and symbols like π, ∂_t(Entropy) = 1/x · Φrame?
+@@ C
+A number stays digit by digit so it comes back exactly. π, ∂ and Φ are base characters, so each is one unit with one number.

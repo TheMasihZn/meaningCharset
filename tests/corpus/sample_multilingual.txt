@@ -1,0 +1,30 @@
+A charset is a table of symbols with a number for each one. The number is what a file stores, and the symbol is what a reader draws. If the table is ordered by how often a symbol is used, the most common symbols get the smallest numbers, and small numbers take fewer bytes.
+
+A word is a symbol too. Storing a whole word as one number is where most of the saving comes from: a sentence of ten words costs ten numbers instead of fifty letters. The cost is a table that both sides have to agree on.
+
+Ein Zeichensatz ist eine Tabelle aus Zeichen und Zahlen. Jede Zahl steht für genau ein Zeichen, und die Datei speichert nur die Zahlen. Wenn die Tabelle nach Häufigkeit geordnet ist, bekommen die häufigsten Zeichen die kleinsten Zahlen.
+
+Ein ganzes Wort kann ebenso eine Zahl bekommen. Dann kostet ein Satz aus zehn Wörtern zehn Zahlen statt fünfzig Buchstaben. Der Preis dafür ist eine Tabelle, auf die sich beide Seiten einigen müssen.
+
+Un set di caratteri è una tabella di simboli con un numero per ognuno. Il file salva soltanto i numeri, mentre il lettore disegna i simboli. Se la tabella è ordinata per frequenza, i simboli più usati ricevono i numeri più piccoli.
+
+Anche una parola intera può diventare un numero. Una frase di dieci parole costa dieci numeri invece di cinquanta lettere, al prezzo di una tabella condivisa.
+
+یک مجموعه نویسه جدولی از نشانه‌هاست که هر نشانه یک شماره دارد. فایل فقط شماره‌ها را ذخیره می‌کند و برنامه‌ی خواننده نشانه را می‌کشد. اگر جدول بر اساس بسامد مرتب شده باشد، پرکاربردترین نشانه‌ها کوچک‌ترین شماره‌ها را می‌گیرند.
+
+یک واژه‌ی کامل هم می‌تواند یک شماره بگیرد. آن وقت جمله‌ای با ده واژه به جای پنجاه حرف، ده شماره هزینه دارد. بهای این کار جدولی است که هر دو طرف باید بر سر آن توافق کنند.
+
+مجموعة المحارف جدول من الرموز لكل رمز فيه رقم. الملف يحفظ الأرقام فقط، والقارئ يرسم الرمز. وإذا رتب الجدول حسب التكرار، نالت الرموز الأكثر استعمالا أصغر الأرقام.
+
+يمكن للكلمة الكاملة أن تأخذ رقما كذلك. عندئذ تكلف جملة من عشر كلمات عشرة أرقام بدل خمسين حرفا، وثمن ذلك جدول متفق عليه بين الطرفين.
+
+Ένα σύνολο χαρακτήρων είναι ένας πίνακας συμβόλων με έναν αριθμό για το καθένα. Το αρχείο αποθηκεύει μόνο τους αριθμούς και ο αναγνώστης σχεδιάζει το σύμβολο. Αν ο πίνακας είναι ταξινομημένος κατά συχνότητα, τα πιο συχνά σύμβολα παίρνουν τους μικρότερους αριθμούς.
+
+Μια ολόκληρη λέξη μπορεί επίσης να πάρει έναν αριθμό. Τότε μια πρόταση δέκα λέξεων κοστίζει δέκα αριθμούς αντί για πενήντα γράμματα.
+
+Entropy = −Σ_symbol( Probability(symbol) · log₂(Probability(symbol)) )
+MinimumSize = Entropy · SymbolCount
+SpaceWaste% = (ActualSize − MinimumSize) · 1/ActualSize · 100
+MinimumEnergy = BitsErased · k_B · Temperature · ln(2)
+EnergyEfficiency% = MinimumEnergy · 1/MeasuredEnergy · 100
+∂_t(Entropy) = 1/x · Φrame, with t₀, t₁, t₂ as frames and ∀ n ∈ ℕ, ∃ m ≥ n.
