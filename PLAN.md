@@ -142,6 +142,14 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 | D3 | When an identical OS joins the network, the primary's numbering wins; the joiner's words are merged and a mapping is written, with no file rewritten ([`Registry.merge`](meaningCharset/codec.py)) | #devices #sync | done | M |
 | D4 | Share computations across machines once a second identical OS is on the network | #devices #compute | masih+claude | L |
 
+## 11. The Android build
+
+Its own plan: [android/PLAN.android.md](android/PLAN.android.md). One app, Python inside it, set up on first run, built around the three Android limits (no exec from the data directory, no compiler on the device, external storage is `noexec`). Tasks P1–P12 there.
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| P0 | Hand the project to another LLM and keep going: [HANDOFF.md](HANDOFF.md) | #handoff | done | S |
+
 ## Problems to solve (known risks)
 
 | # | Problem | Where it is handled |
