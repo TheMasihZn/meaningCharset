@@ -1,10 +1,19 @@
 """meaningCharset codec v1: the decisions of 28 Nov 2026, in code.
 
 Identity (global, permanent, 32-bit):
-  base_v2.tsv      ids 0 .. B-1, frozen, ordered by frequency (characters, then words)
-  dictionary.jsonl extended words, ids B, B+1, ... handed out by the primary/central registry
-  temporary ids    offline devices count down from 0xFFFFFFFF (all ones); swapped for a
-                   permanent id on sync; on conflict the primary device wins
+  base_v3.tsv      ids 0 .. B-1, frozen, ordered by frequency, then full script coverage
+                   (all Latin and its perturbations, all Arabic/Farsi incl. presentation
+                   forms, Greek, the maths scripts): supported by default, never competing
+                   for the small ids. base_v2.tsv and base_v1.txt are kept, never deleted.
+  dictionary.jsonl extended words, ids B, B+1, ... issued by this machine when it is the
+                   primary, otherwise by the primary it joined
+  temporary ids     a non-primary machine that cannot reach the primary counts down from
+                   0xFFFFFFFF (all ones); swapped for permanent ids on sync
+
+Devices: the first machine is the primary and does everything on itself: its own server,
+its own connections, its own computations, its own permanent ids. The same executable runs
+on any other raw machine, which is self-sufficient in the same way until it joins a network
+where an identical OS is already primary; then the primary's numbering wins (see merge).
 
 Storage (per file, the translation layer):
   every file carries its own table. Each cell = permanent id + the written form, so a
@@ -66,8 +75,8 @@ class Reader:
 
 # ---------- registry: permanent identities ------------------------------------------
 class Registry:
-    def __init__(self, base=os.path.join(HERE, "base_v2.tsv"), dict_path="dictionary.jsonl",
-                 device="fold5", primary=True, online=True):
+    def __init__(self, base=os.path.join(HERE, "base_v3.tsv"), dict_path="dictionary.jsonl",
+                 device="this", primary=True, online=True):
         self.form = {}      # pid -> form
         self.kind = {}      # pid -> char/word
         self.char = {}      # char -> pid
@@ -113,15 +122,40 @@ class Registry:
     def word_id(self, form):
         if form in self.word:
             return self.word[form]
-        if self.online:
+        # the primary machine issues permanent ids on its own; so does any machine that has
+        # not joined a primary yet. Only a joined machine that is cut off waits with a temp id.
+        if self.primary or self.online:
             rec = {"id": self.next_pid, "form": form}
         else:
             rec = {"id": self.next_temp, "form": form, "temp": True}
         self._append(rec)
         return rec["id"]
 
+    def merge(self, other_path, map_path=None):
+        """Another identical OS joined this one. This registry is the primary: every word the
+        other machine has and this one lacks is appended here with the next permanent id.
+        Nothing is rewritten on either side; the mapping (their id -> this id) is written out,
+        and files still open because every file carries the written form of its own words."""
+        mapping = {}
+        for line in open(other_path, encoding="utf-8"):
+            if not line.strip():
+                continue
+            u = json.loads(line)
+            if u.get("temp"):
+                continue
+            form = u["form"]
+            if form not in self.word:
+                self._append({"id": self.next_pid, "form": form, "from": u.get("device", "peer")})
+            if self.word[form] != u["id"]:
+                mapping[u["id"]] = self.word[form]
+        if map_path:
+            with open(map_path, "w", encoding="utf-8") as f:
+                for k in sorted(mapping):
+                    f.write(json.dumps({"their": k, "ours": mapping[k]}) + "\n")
+        return mapping
+
     def sync(self):
-        """Back online: every temporary id gets the next permanent id. Files are never
+        """Reached the primary: every temporary id gets the next permanent id. Files are never
         rewritten: they carry their own forms, and the dictionary keeps both lines."""
         self.online = True
         temps = sorted((p for p in self.form if p >= 0x80000000), reverse=True)
@@ -233,7 +267,7 @@ def base_forms():
     global _BASE
     if _BASE is None:
         _BASE = {}
-        for line in open(os.path.join(HERE, "base_v2.tsv"), encoding="utf-8"):
+        for line in open(os.path.join(HERE, "base_v3.tsv"), encoding="utf-8"):
             if line.startswith("#") or not line.strip():
                 continue
             pid, kind, form = line.rstrip("\n").split("\t")[:3]

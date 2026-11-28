@@ -9,7 +9,7 @@ Part of **my space**. One table that is the charset of his OS (in place of UTF-8
 
 ## Status
 
-Working: codec mc1 (per-file table, implicit spaces, capitals by rule, timing inside), base_v2 by frequency (36,562 units), central registry with offline ids, byte-identical round trip on all test text. Everything else is in [PLAN.md](PLAN.md).
+Working: codec mc1 (per-file table, implicit spaces, capitals by rule, timing inside), base_v3 (42,118 units: frequency first, then full Latin, Arabic/Farsi and maths coverage), bilingual .md text, a registry where every machine is self-sufficient and a joining machine is merged, byte-identical round trip on all test text. Everything else is in [PLAN.md](PLAN.md).
 
 ## Try it
 
@@ -27,3 +27,10 @@ Every push runs the round-trip test and the benchmark in GitHub Actions (Actions
 ## Data licence
 
 The word lists in `base_v2.tsv` come from [wordfreq](https://github.com/rspeer/wordfreq) data, licensed CC BY-SA 4.0. Code in this repo: licence not chosen yet.
+
+## Layout
+
+- `meaningCharset/codec.py` — codec mc1 and the registry (identities, offline ids, merge)
+- `meaningCharset/bilingual.py` — bilingual `.md` text for the OS, with a linter
+- `meaningCharset/base_v3.tsv` — the frozen base; `tools/build_base.py` rebuilds it
+- `meaningCharset/core.py`, `base_v1.txt`, `base_v2.tsv` — v0, kept, never deleted

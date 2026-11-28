@@ -112,3 +112,27 @@ MeasuredEnergy = Σ_t( Voltage(t) · Current(t) · ∂_t )
 EnergyEfficiency% = MinimumEnergy · 1/MeasuredEnergy · 100
 EnergyLoss% = 100 − EnergyEfficiency%
 ```
+
+## Base v3 (28 Nov 2026)
+
+[base_v3.tsv](../meaningCharset/base_v3.tsv), 42,118 units, built by [build_base.py](../tools/build_base.py). v1 and v2 are kept, never deleted.
+
+| Tier | Units | What |
+| --- | --- | --- |
+| 1 | 197 | the characters Masih uses, ordered by how often he uses them |
+| 2 | 36,365 | the words covering 80% of running text in en, de, it, fa, ar, el |
+| 3 | 5,556 | full coverage, supported by default: 1,230 Latin (every perturbation), 1,188 Arabic/Farsi (incl. presentation forms), 2,617 maths and Greek, plus punctuation, currency and the Kaktovik base-20 numerals |
+
+Tier 3 sits after the frequency tiers on purpose: everything is writable from the first boot, and nothing rare competes for the one-byte ids.
+
+## Bilingual text in the OS
+
+[bilingual.py](../meaningCharset/bilingual.py). Wherever the OS writes the same thing in more than one language, it writes a `.md` whose newlines are never reflowed: one logical line is a group of consecutive lines, one per language, in the fixed order, groups separated by a blank line. `lint()` reports a group whose languages are out of order or repeated.
+
+Measured on his own transcript, keeping the order compresses a little, not a lot: gzip 11,884 vs 11,959 bytes shuffled (0.6%), xz 10,832 vs 10,876 (0.4%). mc1 itself is unchanged by order, because its table counts units and does not slide a window. Ordering will start to pay once phrase cells land (task M6).
+
+## Devices
+
+- The first machine is primary: its own server, its own connections, its own computations, and it issues its own permanent ids. A machine that has not joined a primary behaves the same way, so the same executable is self-sufficient on any raw machine.
+- A machine that has joined a primary but cannot reach it counts temporary ids down from `0xFFFFFFFF`, and `sync()` swaps them for permanent ids.
+- When an identical OS joins, `Registry.merge(other_dictionary)` appends the words the primary lacks and writes a mapping `their id -> our id`. No file on either side is rewritten, because every file carries the written form of the words it introduced.

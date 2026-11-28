@@ -27,7 +27,7 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 
 | ID | Task | Tags | Owner | Size |
 | --- | --- | --- | --- | --- |
-| B1 | Base built from frequency: his characters by use, then the words covering 80% of en, de, it, fa, ar, el ([base_v2.tsv](meaningCharset/base_v2.tsv), 36,562 units). Check before freezing | #charset #base | **masih** (review) | S |
+| B1 | Base built in three tiers: his characters by use, the words covering 80% of en, de, it, fa, ar, el, then full script coverage ([base_v3.tsv](meaningCharset/base_v3.tsv), 42,118 units; [build_base.py](tools/build_base.py) rebuilds it). Check before freezing | #charset #base | **masih** (review) | S |
 | B2 | Freeze the base: until then the ranking and embedding keep updating with use | #charset #base | **masih** (when) | S |
 | B3 | Escape unit (id 0): "raw character follows". Any character not yet in the charset can still be stored, so nothing is ever lost | #charset #base | done | S |
 | B4 | Load base at boot like a normal charset (lookup table), before anything else runs | #os #boot | volunteer | M |
@@ -124,6 +124,24 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 | H2 | ATmega and other 8-bit chips: same 32-bit ids, only pass them along; base charset in flash if a chip must draw text | #hardware | volunteer | M |
 | H3 | Primary device, where the central server runs, where the dictionary backup lives | #decision | **masih** | S |
 
+## 10. Decided on 28 Nov (morning): sharing, raw, bilingual text, scripts, devices
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| R1 | Share pipeline: on share, compile the cached SRT from the ids and send the original recording with it embedded, flagged so players turn subtitles on by themselves ([record_share.py](https://github.com/TheMasihZn/screenCam/blob/main/tools/record_share.py)) | #record #share | done | M |
+| R2 | `--burn` also burns the speech into the picture, for players and sites that ignore subtitle tracks | #record #share | done | S |
+| R3 | `raw/` inside every `.record`: originals under their real names, whatever is shareable and executable by other computers (the recording, the transcribed-and-cached SRT) | #record #format | done | S |
+| R4 | Real-time storing: the stream writes into `raw/` as it goes, and the SRT is transcribed and cached there | #record #realtime | volunteer | M |
+| R5 | Subtitles compiled for every language at once and switched per language in the player | #record #player | volunteer | M |
+| T1 | Bilingual text anywhere in the OS: one `.md`, newlines literal, one logical line = consecutive lines, one per language, in the fixed order ([bilingual.py](meaningCharset/bilingual.py), with a linter) | #text #os | done | S |
+| T2 | Every OS surface that writes two languages uses that file type | #text #os | volunteer | M |
+| S1 | Full script coverage by default: all Latin and its perturbations, all Arabic/Farsi incl. presentation forms, Greek, the maths scripts (tier 3 of the base) | #charset #scripts | done | M |
+| S2 | Which Arabic/Farsi forms are the canonical ones to store, and which are only rendering | #charset #decision | **masih** | M |
+| D1 | First device is primary and does everything on itself: its own server, its own connections, its own computations, its own permanent ids | #devices | done (registry) | M |
+| D2 | The same executable runs on any raw machine, self-sufficient from first boot | #devices | masih+claude | L |
+| D3 | When an identical OS joins the network, the primary's numbering wins; the joiner's words are merged and a mapping is written, with no file rewritten ([`Registry.merge`](meaningCharset/codec.py)) | #devices #sync | done | M |
+| D4 | Share computations across machines once a second identical OS is on the network | #devices #compute | masih+claude | L |
+
 ## Problems to solve (known risks)
 
 | # | Problem | Where it is handled |
@@ -154,6 +172,11 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 - Each file carries its own table (cell = permanent id + form when new); repeats use the cell number. Re-ranking the global charset can never break an old file.
 - Offline devices count down from all ones (two's complement, "positive-axis-only negative numbers"); the central authority swaps them; the primary device wins.
 - Capitals are a rendering rule, not stored. One space between words is implicit.
+- Every `.record` has a `raw/` folder: originals under their real names, shareable and executable by other computers. Nothing there is renamed or deleted.
+- Sharing sends the original recording with the compiled subtitles embedded, the speech track flagged so players turn it on by themselves.
+- Bilingual text lives in `.md` with literal newlines, one logical line per group, languages in the fixed order.
+- All Latin, Arabic/Farsi and mathematical scripts are supported by default, in tier 3 of the base, so they never take the small ids.
+- The first machine is the primary and is self-sufficient; another identical OS joining it gets merged into its numbering.
 
 - One entity, three roles: charset, embedding, storage encoding; it replaces UTF-8/UTF-16 inside his OS.
 - Two charsets: **base** (kernel and OS, small and fixed) and **extended** (active after boot, grows).
