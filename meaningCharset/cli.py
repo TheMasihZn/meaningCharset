@@ -1,60 +1,59 @@
-"""mc: meaningCharset command line.
+"""mc: meaningCharset command line (codec v1; v0 stays in core.py, untouched).
 
-  python3 -m meaningCharset.cli encode IN.txt OUT.mc [--varint]   text -> ids (learns new words)
-  python3 -m meaningCharset.cli decode IN.mc OUT.txt [--varint]   ids -> text
-  python3 -m meaningCharset.cli test  FILE...                    E4: byte-identical round trip
-  python3 -m meaningCharset.cli bench FILE...                    E5: UTF-8 vs fixed32 vs varint
+  python3 -m meaningCharset.cli encode IN.txt OUT.mc [--all-forms] [--offline]
+  python3 -m meaningCharset.cli decode IN.mc OUT.txt
+  python3 -m meaningCharset.cli test  FILE...      byte-identical round trip, both table modes
+  python3 -m meaningCharset.cli bench FILE...      UTF-8 vs mc1
+  python3 -m meaningCharset.cli sync               offline (temporary) ids -> permanent ids
 
-The dictionary lives in dictionary.jsonl next to the current directory unless
-MC_DICT is set. It is append-only: never edit or delete lines.
+Each FILE is split into turns at blank lines. The global dictionary is dictionary.jsonl
+(or MC_DICT); append-only, never edit or delete its lines.
 """
 import os, sys, json
-from .core import Charset, to_fixed32, from_fixed32, to_varint, from_varint, EXT_START
-
-HERE = os.path.dirname(__file__)
-BASE = os.path.join(HERE, "base_v1.txt")
+from .codec import Registry, encode_turns, decode_turns
 
 
-def cs():
-    return Charset(BASE, os.environ.get("MC_DICT", "dictionary.jsonl"))
+def reg(**kw):
+    return Registry(dict_path=os.environ.get("MC_DICT", "dictionary.jsonl"), **kw)
+
+
+def turns_of(path):
+    text = open(path, encoding="utf-8", newline="").read()
+    return [{"n": i, "t_ms": 0, "dur_ms": 0, "lang": 0, "text": t} for i, t in enumerate(text.split("\n\n"))]
 
 
 def main(a):
     if not a:
         print(__doc__); return 1
-    var = "--varint" in a
-    a = [x for x in a if x != "--varint"]
-    pack, unpack = (to_varint, from_varint) if var else (to_fixed32, from_fixed32)
-    c = cs()
+    flags = {x for x in a if x.startswith("--")}
+    a = [x for x in a if not x.startswith("--")]
     if a[0] == "encode":
-        text = open(a[1], encoding="utf-8", newline="").read()
-        open(a[2], "wb").write(pack(c.encode(text, source=os.path.basename(a[1]))))
+        r = reg(online="--offline" not in flags)
+        open(a[2], "wb").write(encode_turns(turns_of(a[1]), r, "all" if "--all-forms" in flags else "new"))
     elif a[0] == "decode":
-        ids = unpack(open(a[1], "rb").read())
-        open(a[2], "w", encoding="utf-8", newline="").write(c.decode(ids))
+        turns, _ = decode_turns(open(a[1], "rb").read())
+        open(a[2], "w", encoding="utf-8", newline="").write("\n\n".join(t["text"] for t in turns))
     elif a[0] == "test":
-        ok = True
+        r, ok = reg(), True
         for f in a[1:]:
-            t = open(f, encoding="utf-8", newline="").read()
-            ids = c.encode(t, source=os.path.basename(f))
-            for name, p, u in (("fixed32", to_fixed32, from_fixed32), ("varint", to_varint, from_varint)):
-                back = c.decode(u(p(ids)))
-                same = back.encode("utf-8") == t.encode("utf-8")
+            T = turns_of(f)
+            for mode in ("new", "all"):
+                D, _ = decode_turns(encode_turns(T, r, mode))
+                same = [d["text"] for d in D] == [t["text"] for t in T]
                 ok &= same
-                print(f"{'PASS' if same else 'FAIL'}  {name:8} {f}")
+                print(f"{'PASS' if same else 'FAIL'}  forms={mode:3} {f}")
         return 0 if ok else 1
     elif a[0] == "bench":
-        rows = []
+        r, rows = reg(), []
         for f in a[1:]:
-            t = open(f, encoding="utf-8", newline="").read()
-            ids = c.encode(t, source=os.path.basename(f))
-            u8 = len(t.encode("utf-8"))
-            rows.append({"file": f, "chars": len(t), "units": len(ids), "utf8": u8,
-                         "fixed32": len(to_fixed32(ids)), "varint": len(to_varint(ids)),
-                         "varintVsUtf8": round(len(to_varint(ids)) / u8, 3),
-                         "fixed32VsUtf8": round(len(to_fixed32(ids)) / u8, 3)})
-        rows.append({"dictionaryWords": c.next_id - EXT_START})
-        print(json.dumps(rows, ensure_ascii=False, indent=1))
+            T = turns_of(f)
+            u8 = sum(len(t["text"].encode("utf-8")) for t in T)
+            new, full = len(encode_turns(T, r, "new")), len(encode_turns(T, r, "all"))
+            rows.append({"file": f, "utf8": u8, "mc1": new, "mc1VsUtf8": round(new / u8, 3),
+                         "mc1Standalone": full, "standaloneVsUtf8": round(full / u8, 3)})
+        print(json.dumps(rows, indent=1))
+    elif a[0] == "sync":
+        print(reg().sync(), "temporary ids made permanent")
     else:
         print(__doc__); return 1
     return 0

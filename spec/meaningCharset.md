@@ -73,3 +73,42 @@ What this says for C1: a fixed 32-bit width saves nothing on its own for Persian
 ## Not solved yet
 
 See the problem table in [PLAN.md](../PLAN.md#problems-to-solve-known-risks): transcription errors entering the dictionary (X2), one id issuer for all apps (X1), backup (X4), conversion at the edges of the OS (O1, O2).
+
+## Codec mc1 (28 Nov 2026)
+
+Replaces the v0 byte forms for stored files. Code: [codec.py](../meaningCharset/codec.py). v0 ([core.py](../meaningCharset/core.py)) is kept, never deleted.
+
+```
+mc1 file (all varint):
+  magic 0x6D6331 ("mc1"), table length
+  table cell × N:  permanent id, flags (bit0 word, bit1 form follows), [length, code points…]
+  body: codes
+    0 ESC   next value is a raw Unicode code point
+    1 TURN  n, start ms, duration ms, language index
+    2 LIT   k: the next k units are one number, digit by digit
+    3 KEEP  next word stays lowercase at a sentence start
+    4+i     table cell i (cells ranked by use in this file)
+```
+
+Rules: one space between two words is implicit; capitals are added by the renderer at sentence starts; words whose capitals can't be predicted keep their own spelling.
+
+| Speech file | UTF-8 | mc1 `forms=new` | mc1 `forms=all` |
+| --- | --- | --- | --- |
+| Masih, 27–28 Nov | 40,661 | 19,535 (48%) | 26,182 (64%) |
+| Claude, 27–28 Nov | 14,829 | 10,214 (69%) | 13,523 (91%) |
+
+Unlike the v0 numbers, these **include** the file's own table, so the file needs nothing but the base (`forms=new`) or nothing at all (`forms=all`).
+
+## Physical measurements
+
+```
+Entropy = −Σ_symbol( Probability(symbol) · log₂(Probability(symbol)) )
+MinimumSize = Entropy · SymbolCount
+SpaceWaste% = (ActualSize − MinimumSize) · 1/ActualSize · 100
+SpaceSaved% = (OldSize − NewSize) · 1/OldSize · 100
+
+MinimumEnergy = BitsErased · k_B · Temperature · ln(2)
+MeasuredEnergy = Σ_t( Voltage(t) · Current(t) · ∂_t )
+EnergyEfficiency% = MinimumEnergy · 1/MeasuredEnergy · 100
+EnergyLoss% = 100 − EnergyEfficiency%
+```

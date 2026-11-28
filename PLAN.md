@@ -17,8 +17,8 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 | ID | Task | Tags | Owner | Size |
 | --- | --- | --- | --- | --- |
 | C0 | `.record` text streams: conversation as `_.transcript.srt` + `_.chat.srt` + header (this file is the first one) | #record #format | done | S |
-| C1 | Decide the unit width: fixed 32-bit, or variable width with a marker bit (16/32/64) | #charset #decision | **masih** | S |
-| C2 | Decide the number ranges: reserved block for the **base** charset, the rest for **extended** | #charset #decision | **masih** | S |
+| C1 | Unit width: ids live in a 32-bit space; varint on disk and on the wire, fixed 32-bit in memory | #charset #decision | done | S |
+| C2 | Ranges: base `0 … B-1` ordered by frequency, extended upward from `B`, temporary (offline) ids downward from `0xFFFFFFFF` | #charset #decision | done | S |
 | C3 | Spec v0 for one unit: `id`, `form` (exact characters), `kind` (char / word / symbol / escape), `addedAt`, `count`, `vectorRef`, `meanings[]` | #charset #spec | done (draft) | S |
 | C4 | Spec for the dictionary file: append-only, order of arrival preserved, nothing is ever removed | #charset #spec | done (draft) | S |
 | C5 | Write both specs as [`spec/meaningCharset.md`](spec/meaningCharset.md) | #docs | done | S |
@@ -27,8 +27,8 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 
 | ID | Task | Tags | Owner | Size |
 | --- | --- | --- | --- | --- |
-| B1 | List every key on his keyboards (Fold, laptop, custom keyboard). A provisional list is in [base_v1.txt](meaningCharset/base_v1.txt): check it, add or remove | #charset #base | **masih** | S |
-| B2 | Freeze that list as base v1: fixed ids, never renumbered | #charset #base | masih+claude | S |
+| B1 | Base built from frequency: his characters by use, then the words covering 80% of en, de, it, fa, ar, el ([base_v2.tsv](meaningCharset/base_v2.tsv), 36,562 units). Check before freezing | #charset #base | **masih** (review) | S |
+| B2 | Freeze the base: until then the ranking and embedding keep updating with use | #charset #base | **masih** (when) | S |
 | B3 | Escape unit (id 0): "raw character follows". Any character not yet in the charset can still be stored, so nothing is ever lost | #charset #base | done | S |
 | B4 | Load base at boot like a normal charset (lookup table), before anything else runs | #os #boot | volunteer | M |
 
@@ -47,7 +47,7 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 
 | ID | Task | Tags | Owner | Size |
 | --- | --- | --- | --- | --- |
-| X1 | One id-issuing service for the whole system, so two apps can never give one word two ids | #extended #os | masih+claude | M |
+| X1 | One central id authority (he manages it); offline ids count down from all ones and are swapped on sync; primary device wins conflicts ([codec.py](meaningCharset/codec.py) `Registry`, local version done) | #extended #os | masih+claude | M |
 | X2 | Quarantine for transcription errors: new words from speech wait until seen again or confirmed before they get a permanent id | #extended #asr | masih+claude | M |
 | X3 | Cross-device sync of the dictionary (laptop ↔ Fold ↔ S23 FE) with the same ids everywhere | #extended #sync | volunteer | L |
 | X4 | Backup: the dictionary is the most critical file in the system, because without it every stored file is unreadable | #extended #backup | **masih** | S |
@@ -98,6 +98,32 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 | S3 | `.record` chat and transcript parts stored as ids instead of text | #record | volunteer | M |
 | S4 | Order of ids = history: id number tells when a word first entered his life; graph it | #history #viz | volunteer | S |
 
+## 9. Decided on 28 Nov (night): codec mc1 and what grows around it
+
+| ID | Task | Tags | Owner | Size |
+| --- | --- | --- | --- | --- |
+| M1 | Codec mc1: per-file table (translation layer), cells ranked by use in that file, timing inside the transcript ([codec.py](meaningCharset/codec.py)) | #codec | done | M |
+| M2 | Capitals not stored; renderer capitalises sentence starts; unpredictable capitals keep their own spelling | #codec | done | S |
+| M3 | One space between two words is implicit | #codec | done | S |
+| M4 | Numbers digit by digit (LIT); Persian/Arabic words never split; one cell per spelling | #codec | done | S |
+| M5 | `forms=new` (only words the base lacks are written in the file) vs `forms=all` (opens with nothing installed): pick the default | #codec #decision | **masih** | S |
+| M6 | Phrases as cells (LZ78 style: a cell = older cell + one more unit), so "you see what I mean" becomes one unit | #codec | masih+claude | M |
+| M7 | Language graphs: meanings of one spelling per language ("come" en/it) | #meaning | masih+claude | L |
+| L1 | Subtitles: all languages filled at once while recording; one line shown at a time; player picks colours and on/off. Order: en, de, it, fa, ar, el, math | #record #player | volunteer | M |
+| L2 | Turkish: in the order or not, and where | #decision | **masih** | S |
+| L3 | Timing points to a Framal Entropy frame number instead of milliseconds | #record #theory | masih+claude | M |
+| K1 | Keyboard keys are whole words from the predictor; variable key sizes; scrolls when they don't fit | #keyboard | volunteer | L |
+| K2 | Floating is a switch; when floating, the close button sits right under the keyboard | #keyboard | volunteer | S |
+| K3 | Context cache: every word keeps the paths around it (3 before, 3 after), newest on top, save all for now, cap later (LRU) | #keyboard #data | masih+claude | M |
+| N1 | His own LLM trained only on his cache and `.record` files, during sleep mode; weights move between devices; precautions from sensors, limits only when he says | #llm | masih+claude | L |
+| F1 | One colour icon font (COLRv1) as the OS default for icons: emoji, SVG icons, app icons (app icons local only) | #font #icons | volunteer | M |
+| F2 | Diffusion model drawing new glyphs (28×28, EMNIST-type data, traced to vectors) | #font #ml | masih+claude | L |
+| F3 | One writing system for English, Arabic and Farsi, both directions (sound-based, Hangul-like): decide sound vs meaning | #script #decision | **masih** | L |
+| F4 | Kaktovik base-20 numerals in the charset and the font pack | #font #numbers | volunteer | S |
+| H1 | Benchmark against every other OS: space waste vs entropy, energy loss vs Landauer, in percentages ([formulas](spec/meaningCharset.md#physical-measurements)) | #benchmark | masih+claude | M |
+| H2 | ATmega and other 8-bit chips: same 32-bit ids, only pass them along; base charset in flash if a chip must draw text | #hardware | volunteer | M |
+| H3 | Primary device, where the central server runs, where the dictionary backup lives | #decision | **masih** | S |
+
 ## Problems to solve (known risks)
 
 | # | Problem | Where it is handled |
@@ -122,6 +148,12 @@ One entity is the charset, the embedding and the storage encoding at the same ti
 6. S1–S4.
 
 ## Decisions already made
+
+- Ids follow frequency: the most used units get the smallest numbers.
+- Characters keep their Unicode code point as their form; meaningCharset is a layer on top of Unicode, not a replacement.
+- Each file carries its own table (cell = permanent id + form when new); repeats use the cell number. Re-ranking the global charset can never break an old file.
+- Offline devices count down from all ones (two's complement, "positive-axis-only negative numbers"); the central authority swaps them; the primary device wins.
+- Capitals are a rendering rule, not stored. One space between words is implicit.
 
 - One entity, three roles: charset, embedding, storage encoding; it replaces UTF-8/UTF-16 inside his OS.
 - Two charsets: **base** (kernel and OS, small and fixed) and **extended** (active after boot, grows).

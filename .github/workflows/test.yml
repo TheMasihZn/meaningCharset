@@ -11,8 +11,8 @@ jobs:
       - name: round trip (E4)
         env:
           MC_DICT: /tmp/dictionary.jsonl
-        run: python3 -m meaningCharset.cli test tests/corpus/*.txt
+        run: python3 -m meaningCharset.cli test tests/corpus/*.txt tests/test_cases.txt
       - name: benchmark (E5)
         env:
           MC_DICT: /tmp/dictionary.jsonl
-        run: python3 -m meaningCharset.cli bench tests/corpus/*.txt
+        run: python3 -m meaningCharset.cli bench tests/corpus/*.txt tests/test_cases.txt
